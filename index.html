@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>接待宝 · 定价</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --teal-50: #F0FDFA;
+    --teal-100: #CCFBF1;
+    --teal-600: #0D9488;
+    --teal-700: #0F766E;
+    --slate-50: #F8FAFC;
+    --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0;
+    --slate-400: #94A3B8;
+    --slate-500: #64748B;
+    --slate-700: #334155;
+    --slate-800: #1E293B;
+    --slate-900: #0F172A;
+    --amber-500: #F59E0B;
+    --amber-50: #FFFBEB;
+    --radius: 12px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.08), 0 4px 10px -6px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--slate-50);
+    color: var(--slate-800);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--teal-50);
+    color: var(--teal-700);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+  }
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--slate-900);
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--teal-600);
+  }
+  .hero p {
+    font-size: 17px;
+    color: var(--slate-500);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .hero .base-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    padding: 6px 16px;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--slate-700);
+    font-weight: 500;
+  }
+  .hero .base-price strong {
+    font-size: 18px;
+    color: var(--slate-900);
+  }
+
+  /* Pricing grid */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 28px 24px 24px;
+    box-shadow: var(--shadow-sm);
+    border: 1.5px solid var(--slate-200);
+    position: relative;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--slate-400);
+  }
+  .card.popular {
+    border-color: var(--teal-600);
+    box-shadow: var(--shadow-md), 0 0 0 1px var(--teal-600);
+  }
+  .card.popular:hover {
+    box-shadow: var(--shadow-lg), 0 0 0 1px var(--teal-600);
+  }
+
+  .popular-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--teal-600);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 16px;
+    border-radius: 12px;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+
+  .card-tier {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .card-count {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--slate-900);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .card-count span {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--slate-500);
+  }
+  .card-per-use {
+    font-size: 14px;
+    color: var(--slate-500);
+    margin-bottom: 8px;
+  }
+  .card-per-use strong {
+    color: var(--slate-800);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .card-save {
+    font-size: 13px;
+    color: var(--teal-600);
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--slate-100);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .card-save.none {
+    color: var(--slate-400);
+    font-weight: 400;
+  }
+  .discount-badge {
+    display: inline-block;
+    background: var(--amber-50);
+    color: #B45309;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+  .card-price {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--slate-900);
+    margin-bottom: 4px;
+  }
+  .card-price-note {
+    font-size: 13px;
+    color: var(--slate-400);
+    margin-bottom: 20px;
+  }
+  .card-audience {
+    font-size: 13px;
+    color: var(--slate-500);
+    background: var(--slate-50);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .card-btn {
+    display: block;
+    width: 100%;
+    padding: 11px 0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: auto;
+  }
+  .card-btn:active { transform: scale(0.98); }
+  .card-btn.primary {
+    background: var(--teal-600);
+    color: #fff;
+  }
+  .card-btn.primary:hover { background: var(--teal-700); }
+  .card-btn.outline {
+    background: #fff;
+    color: var(--teal-600);
+    border: 1.5px solid var(--teal-600);
+  }
+  .card-btn.outline:hover { background: var(--teal-50); }
+
+  /* Custom card */
+  .custom-row {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 24px 32px;
+    border: 1.5px dashed var(--slate-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    box-shadow: var(--shadow-sm);
+  }
+  .custom-row-left h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--slate-900);
+    margin-bottom: 4px;
+  }
+  .custom-row-left p {
+    font-size: 14px;
+    color: var(--slate-500);
+  }
+  .custom-row-btn {
+    padding: 10px 28px;
+    background: var(--slate-900);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .custom-row-btn:hover { background: #000; }
+
+  /* Trust section */
+  .trust {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .trust-item {
+    text-align: center;
+    padding: 20px 16px;
+  }
+  .trust-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .trust-item h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--slate-800);
+    margin-bottom: 4px;
+  }
+  .trust-item p {
+    font-size: 13px;
+    color: var(--slate-500);
+    line-height: 1.5;
+  }
+
+  /* Disclaimer */
+  .disclaimer {
+    text-align: center;
+    padding: 20px;
+    background: var(--amber-50);
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--slate-500);
+    line-height: 1.7;
+  }
+  .disclaimer strong { color: var(--slate-700); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .pricing-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .trust {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .custom-row {
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 28px; }
+  }
+  @media (max-width: 520px) {
+    .pricing-grid {
+      grid-template-columns: 1fr;
+    }
+    .page { padding: 40px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const plans = [
+  { count: 10, perUse: 10, total: 100, audience: '个人咨询师 · 小样本体验', tier: '标准价', discount: null, savePer: 0, popular: false },
+  { count: 50, perUse: 8, total: 400, audience: '咨询主管 · 轻量团队复盘', tier: '8 折', discount: '8折', savePer: 2, popular: false },
+  { count: 100, perUse: 7.5, total: 750, audience: '机构管理者 · 持续体检', tier: '7.5 折', discount: '75折', savePer: 2.5, popular: true },
+  { count: 200, perUse: 7, total: 1400, audience: '机构统一储值 · 团队常规使用', tier: '7 折', discount: '7折', savePer: 3, popular: false },
+];
+
+function PricingCard({ plan }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <div
+      className={`card ${plan.popular ? 'popular' : ''}`}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      {plan.popular && <div className="popular-badge">推荐</div>}
+      <div className="card-tier">
+        {plan.discount && <span className="discount-badge">{plan.discount}</span>}
+        {!plan.discount && '标准价'}
+      </div>
+      <div className="card-count">{plan.count}<span> 次接诊分析</span></div>
+      <div className="card-per-use">
+        合 <strong>¥{plan.perUse}</strong> / 次
+      </div>
+      <div className={`card-save ${plan.savePer === 0 ? 'none' : ''}`}>
+        {plan.savePer > 0 ? (
+          <>省 ¥{plan.savePer} / 次</>
+        ) : (
+          '基础单价'
+        )}
+      </div>
+      <div className="card-price">¥{plan.total.toLocaleString()}</div>
+      <div className="card-price-note">一次性充值，用完即止</div>
+      <div className="card-audience">{plan.audience}</div>
+      <button className={`card-btn ${plan.popular ? 'primary' : 'outline'}`}>
+        立即购买
+      </button>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div className="page">
+      {/* Hero */}
+      <div className="hero">
+        <div className="hero-tag">按次付费 · 多买多省</div>
+        <h1>基础定价 <em>¥10/次</em><br/>买得越多，折扣越高。</h1>
+        <p>不按年收、不按人收。同一套分析能力，你充得多自然更划算。</p>
+        <div className="base-price">
+          基础单价 <strong>¥10</strong> / 次接诊分析
+        </div>
+      </div>
+
+      {/* Pricing Grid */}
+      <div className="pricing-grid">
+        {plans.map((plan, i) => (
+          <PricingCard key={i} plan={plan} />
+        ))}
+      </div>
+
+      {/* Custom */}
+      <div className="custom-row">
+        <div className="custom-row-left">
+          <h3>多院区 · 连锁机构 · 定制方案</h3>
+          <p>15 椅位以上，需要批量部署或 API 对接？我们单独聊。</p>
+        </div>
+        <button className="custom-row-btn">联系顾问 →</button>
+      </div>
+
+      {/* Trust */}
+      <div className="trust">
+        <div className="trust-item">
+          <div className="trust-icon">🔐</div>
+          <h4>数据加密存储</h4>
+          <p>录音与报告全程加密，符合医疗数据安全规范</p>
+        </div>
+        <div className="trust-item">
+          <div className="trust-icon">🔄</div>
+          <h4>余额不过期</h4>
+          <p>充值的分析次数永久有效，用多少扣多少</p>
+        </div>
+        <div className="trust-item">
+          <div className="trust-icon">💬</div>
+          <h4>7 天无理由退款</h4>
+          <p>未使用的次数随时可退，零风险试用</p>
+        </div>
+      </div>
+
+      {/* Disclaimer */}
+      <div className="disclaimer">
+        <strong>📌 定价说明</strong><br/>
+        当前为产品早期推广定价。随着产品迭代升级和成功案例积累，价格将逐步调整至与价值匹配的水平。<br/>
+        现有客户不受调价影响——你锁定的价格，就是你的价格。
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
